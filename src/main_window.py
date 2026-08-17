@@ -59,7 +59,8 @@ class MainWindow(QMainWindow):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("WebSnapshotTool — 网站定时截图工具")
-        self.resize(1100, 700)
+        self.resize(1100, 800)
+        self.setMinimumSize(900, 600)
         # 截图工作线程（避免阻塞 UI）
         self._worker = None
         self._snapshot_thread = None
@@ -226,10 +227,13 @@ class MainWindow(QMainWindow):
         return toolbar
 
     def _build_center(self):
-        """中间核心区：左侧网站表格 + 右侧截图设置，比例 7:3。"""
+        """中间核心区：左侧网站表格 + 右侧截图设置/关于，比例 7:3。"""
         center = QHBoxLayout()
         center.addWidget(self._build_table(), 7)
-        center.addWidget(self._build_settings_group(), 3)
+        right = QVBoxLayout()
+        right.addWidget(self._build_settings_group(), 1)
+        right.addWidget(self._build_about_group(), 2)
+        center.addLayout(right, 3)
         return center
 
     def _build_table(self):
@@ -322,6 +326,27 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.btn_template)
 
         layout.addStretch(1)  # 内容靠上排列
+        return group
+
+    def _build_about_group(self):
+        """右侧：关于版块，展示软件名称、版本与作者信息。"""
+        group = QGroupBox("关于")
+        group.setMinimumHeight(200)  # 防止被布局压缩到不可见
+        layout = QVBoxLayout(group)
+        info = (
+            "WebSnapshotTool — 网站定时截图工具\n\n"
+            "作者：霜初拾.\n"
+            "版本：V lsh03081221\n"
+            "协议：MIT License\n\n"
+            "基于 PyQt5 与 Playwright 构建，专注网页批量存档、页面留证、内容采集等"
+            "场景的截图需求。支持网址增删改查、Excel 批量导入、双击编辑与数据库持久化；"
+            "提供固定高度截图、失败重试、暂停/停止与定时批量截图，操作简单可靠、开箱即用。"
+        )
+        label = QLabel(info)
+        label.setWordWrap(True)
+        label.setStyleSheet("color: #555555; font-size: 12px; line-height: 1.5;")
+        layout.addWidget(label)
+        layout.addStretch(1)
         return group
 
     def _build_log_area(self):
